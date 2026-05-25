@@ -1,157 +1,201 @@
-# ◈ Speedometer ECU Simulator
+# Speedometer ECU Simulator
 
-A futuristic, holographic-HUD style Speedometer ECU Simulator built on the
-UDS/CAN diagnostic framework. Features a live animated speedometer dial with
-real-time physics simulation.
+A futuristic **Tkinter-based GUI** that simulates a real automotive Speedometer ECU. It speaks the **UDS diagnostic protocol** over a virtual CAN bus (`vcan0`), making it a perfect practice target for automotive security testing, CAN fuzzing tools like **FucyFuzz**, or just learning how ECU diagnostics work.
 
-## Quick Start
+---
+
+## What This Tool Does
+
+- Renders a live **holographic-style speedometer dial** with animated needle, RPM arc, gear indicator, fuel level, coolant temp, and battery voltage
+- Runs a full **UDS/ISO-TP stack** on `vcan0` — responds to real diagnostic requests (ReadDID, WriteData, SecurityAccess, ECUReset, etc.)
+- Comes with a **Vulnerability Engine** — load a JSON profile to arm intentional ECU weaknesses for fuzz testing
+- Logs every UDS frame, raw CAN frame, and vulnerability trigger in separate panels, exportable to `.log` / `.jsonl`
+
+---
+
+## Requirements
+
+| Requirement | Why |
+|---|---|
+| Ubuntu / Debian Linux | `vcan0` virtual CAN requires the Linux kernel `vcan` module |
+| Python 3.8+ | Core runtime |
+| `python3-tk` | GUI (Tkinter) |
+| `python-can` | CAN bus interface library |
+| `can-isotp` *(optional)* | Only needed if you want to send test frames from your own scripts |
+
+---
+
+## Setup & Run
+
+### Step 1 — Clone or copy the project
 
 ```bash
-cd Speedometer-ECU-Simulator
+git clone https://github.com/ameersmu2004-rgb/Speedometer-ECU-Simulator.git
+cd Speedometer-ECU-Simulator/speedo-ecu
+```
+
+### Step 2 — One-command launch *(recommended)*
+
+```bash
 chmod +x run.sh
 ./run.sh
 ```
 
-The script will auto-install missing dependencies and set up vcan0.
+`run.sh` automatically:
+- Checks for Python 3
+- Installs `python3-tk` and `python-can` if missing
+- Sets up the `vcan0` virtual CAN interface
+- Launches the GUI
 
-## Manual Run
+---
 
+### Manual Setup (if you prefer step-by-step)
+
+**Install dependencies:**
 ```bash
-# Install deps
+sudo apt update
+sudo apt install -y python3-tk
 pip3 install python-can --break-system-packages
+```
 
-# Setup vcan (optional — for real CAN tester tools)
+**Set up the virtual CAN interface:**
+```bash
 sudo modprobe vcan
 sudo ip link add dev vcan0 type vcan
 sudo ip link set up vcan0
+```
 
-# Launch
+> You need to run the `ip link` commands every reboot. The `run.sh` script handles this automatically each time.
+
+**Launch the GUI:**
+```bash
 python3 main_speedo.py
 ```
 
-## Features
+---
 
-### 🖥 Futuristic Speedometer Dial
-- Animated analogue needle with glow effect and zone-based colouring
-- 0–300 km/h sweep with green / amber / red speed zones
-- RPM arc ring on the outer edge
-- Live digital speed readout in centre
-- Gear indicator (N / 1–7 / R)
-- Speed limit warning flash
-- Smooth physics simulation: parked → accelerating → cruising → braking
+## Using the GUI
 
-### 📊 Mini Telemetry Gauges
-- Fuel level (% with low-fuel warning)
-- Coolant temperature (°C with overheat warning)
-- Battery voltage (V with low-voltage warning)
+Once running, the GUI opens with three main areas:
 
-### 🔢 Live Telemetry Badges
-- Engine RPM
-- Odometer (km)
-- Trip distance (km)
-- Battery voltage
-- Ambient temperature
-- Turn signal state
+### Left Panel — Speedometer Dial
+The animated dial auto-runs a physics simulation: the ECU starts parked, accelerates, cruises, then brakes in a loop. All live values (speed, RPM, fuel, temp) update in real time.
 
-### ⚠ Active Warning Icons
-- SPD LIM — speed limit exceeded
-- ABS — anti-lock brakes active
-- TCS — traction control active
-- LOW FUEL — fuel < 15%
-- OVERHEAT — coolant > 105°C
+### Right Panel — Controls & Logs
+| Tab | What it shows |
+|---|---|
+| **UDS Log** | Every UDS request and response (SID, DID, NRC) |
+| **Raw Frame Log** | Raw CAN frames when `vcan0` is active |
+| **Oracle / Vuln Log** | Vulnerability hits and oracle events |
 
-### 🔬 UDS Diagnostic Support
-All standard UDS services supported:
-| SID  | Service |
-|------|---------|
-| 0x10 | DiagnosticSessionControl (Default / Extended / Programming) |
-| 0x11 | ECUReset |
-| 0x27 | SecurityAccess (seed/key challenge) |
-| 0x22 | ReadDataByIdentifier |
-| 0x2E | WriteDataByIdentifier |
-| 0x3E | TesterPresent |
-| 0x19 | ReadDTCInformation |
-| 0x14 | ClearDTC |
-| 0x28 | CommunicationControl |
+### Loading a Vulnerability Profile
+1. Click **Load Vuln JSON** in the controls
+2. Select `speedometer_vulns.json` (included in the project folder)
+3. The Oracle is now armed — specific malformed UDS frames will trigger logged vulnerability events
 
-### 📋 DIDs Supported
-| DID    | Description       | Encoding |
-|--------|-------------------|----------|
-| 0xF40D | Vehicle Speed     | 3 bytes, value/100 = km/h |
-| 0xF40C | Engine RPM        | 2 bytes OBD (raw/4 = rpm) |
-| 0xF4A3 | Odometer          | 4 bytes (km) |
-| 0xF4A4 | Gear Position     | 1 byte (0=N, 1-7=gear) |
-| 0xF4A5 | Fuel Level        | 1 byte (%) |
-| 0xF4A6 | Coolant Temp      | 1 byte (val-40 = °C) |
-| 0xF4A7 | Trip Distance     | 3 bytes (val/10 = km) |
-| 0xF4AB | Battery Voltage   | 2 bytes (mV) |
-| 0xF4AC | Ambient Temp      | 1 byte (val-40 = °C) |
-| 0xF186 | Active Session    | 1 byte |
-| 0xF187 | Part Number       | ASCII |
-| 0xF189 | SW Version        | ASCII |
+---
 
-### 🔴 Oracle / Vulnerability Engine
-Load the included `speedometer_vulns.json` (or any compatible JSON) to arm
-the vulnerability engine:
+## Sending UDS Frames From Your Own Tool
 
-- **SPEEDO-001** — Speed write overflow (>3 bytes → crash)
-- **SPEEDO-002** — Odometer magic byte bypass (0xC0 → skip write-protect)
-- **SPEEDO-003** — Rapid ReadDID DoS (>80 Hz → MCU hang) *(disabled by default)*
-- **SPEEDO-004** — Programming session without Extended pre-condition
-- **SPEEDO-005** — Weak seed (constant 0xDEADBEEF)
-- **SPEEDO-006** — Fuel level writeable in Default session
-
-### 📁 Log Panels
-- **UDS Diagnostic Log** — All UDS requests / responses
-- **Raw Frame Log** — CAN frames (when vcan0 is active)
-- **Oracle / Vuln Log** — Vulnerability detections and oracle events
-
-### 💾 JSON Load / Unload
-Hot-swap vulnerability profiles without restarting the ECU.
-
-### 📤 Export Log
-Save the session log to `.log` or `.jsonl` files.
-
-## Testing with cantools / isotp
+Once the GUI is running, `vcan0` is live. You can talk to it from any tool (FucyFuzz, cantools, raw Python):
 
 ```bash
-# Install tools
-pip3 install can-isotp python-can
+pip3 install can-isotp
+```
 
-# Send a ReadDataByIdentifier for Vehicle Speed (0xF40D)
-python3 -c "
+```python
+# Read Vehicle Speed (DID 0xF40D)
 import can, isotp, time
-bus = can.Bus('vcan0', bustype='socketcan')
-addr = isotp.Address(isotp.AddressingMode.Normal_11bits, txid=0x7E0, rxid=0x7E8)
+
+bus   = can.Bus('vcan0', bustype='socketcan')
+addr  = isotp.Address(isotp.AddressingMode.Normal_11bits, txid=0x7E0, rxid=0x7E8)
 stack = isotp.CanStack(bus, address=addr)
+
 stack.send(bytes([0x22, 0xF4, 0x0D]))
 time.sleep(0.2)
 stack.process()
+
 if stack.available():
     print('Response:', stack.recv().hex().upper())
+
 bus.shutdown()
-"
 ```
 
-## File Structure
+**ECU Address Config:**
+
+| | Value |
+|---|---|
+| Tester → ECU (RX) | `0x7E0` |
+| ECU → Tester (TX) | `0x7E8` |
+| Interface | `vcan0` |
+
+---
+
+## Supported UDS Services
+
+| SID | Service |
+|---|---|
+| `0x10` | DiagnosticSessionControl (Default / Extended / Programming) |
+| `0x11` | ECUReset |
+| `0x27` | SecurityAccess (seed/key challenge) |
+| `0x22` | ReadDataByIdentifier |
+| `0x2E` | WriteDataByIdentifier |
+| `0x3E` | TesterPresent |
+| `0x19` | ReadDTCInformation |
+| `0x14` | ClearDTC |
+| `0x28` | CommunicationControl |
+
+---
+
+## Project Structure
 
 ```
-Speedometer-ECU-Simulator/
-├── main_speedo.py          ← Entry point
-├── speedo_gui.py           ← Futuristic GUI (dial, gauges, logs)
+speedo-ecu/
+├── main_speedo.py          ← Entry point — run this
+├── speedo_gui.py           ← Tkinter GUI (dial, gauges, log panels)
 ├── speedo_ecu.py           ← UDS service handler
-├── speedo_state.py         ← ECU state + physics simulation
-├── speedometer_vulns.json  ← Speedometer-specific vulnerability profiles
-├── run.sh                  ← One-click launcher
-│
-│   (Shared from original ECU framework:)
+├── speedo_state.py         ← ECU state + physics simulation loop
+├── speedometer_vulns.json  ← Vulnerability profiles for the Oracle engine
+├── run.sh                  ← Auto-setup + launch script
+├── config.py               ← CAN interface / address config
 ├── uds_core.py             ← UDS protocol core
-├── uds_constants.py        ← SID / NRC constants
+├── uds_constants.py        ← SID / NRC hex constants
 ├── uds_helpers.py          ← Hex formatting helpers
-├── isotp_server.py         ← ISO-TP transport layer
-├── vulnerability_engine.py ← Vulnerability evaluation engine
-├── vulnerability_config.py ← JSON config loader
+├── isotp_server.py         ← ISO-TP framing layer
+├── vulnerability_engine.py ← Evaluates frames against vuln profiles
+├── vulnerability_config.py ← Loads JSON vuln config
 ├── logger.py               ← Structured logger (text + JSONL)
-├── ecu_memory.py           ← Virtual memory / NVM
-└── logs/                   ← Auto-created log directory
+├── ecu_memory.py           ← Virtual NVM / memory map
+├── ecu_state.py            ← Base ECU state class
+└── logs/                   ← Auto-created; session logs saved here
 ```
+
+---
+
+## Troubleshooting
+
+**`ModuleNotFoundError: No module named 'can'`**
+```bash
+pip3 install python-can --break-system-packages
+```
+
+**`ModuleNotFoundError: No module named 'tkinter'`**
+```bash
+sudo apt install python3-tk
+```
+
+**`vcan0` not found / CAN frames not appearing**
+```bash
+sudo modprobe vcan
+sudo ip link add dev vcan0 type vcan
+sudo ip link set up vcan0
+```
+
+**GUI opens but dial is blank / frozen**
+Make sure you are running on a display (not a headless SSH session). If using SSH, forward the display with `ssh -X` or use a desktop session.
+
+---
+
+## License
+
+Built as part of the FucyTech automotive cybersecurity internship project. For research and educational use.
