@@ -1,0 +1,108 @@
+{
+  "ecu_profile": "Speedometer_ECU_Sim",
+  "uds_settings": {
+    "p2_timeout_ms": 50,
+    "p2_star_timeout_ms": 2000,
+    "tester_present_timeout_s": 5
+  },
+  "vulnerabilities": [
+    {
+      "id": "SPEEDO-001",
+      "name": "Speed_Write_Overflow",
+      "description": "Writing speed value > 300 km/h (3 bytes > 0x753000) causes buffer overflow in display controller",
+      "trigger": {
+        "sid": "0x2E",
+        "did": "0xF40D",
+        "condition": "payload_length > 3"
+      },
+      "effect": {
+        "action": "CRASH",
+        "behavior": "STOP_RESPONDING",
+        "log_message": "Speed display controller memory corruption — value exceeds 300 km/h"
+      },
+      "enabled": true
+    },
+    {
+      "id": "SPEEDO-002",
+      "name": "Odometer_Magic_Byte_Bypass",
+      "description": "Writing to odometer DID 0xF4A3 succeeds if first byte is 0xC0, bypassing write-protection",
+      "trigger": {
+        "sid": "0x2E",
+        "did": "0xF4A3",
+        "required_byte_index": 0,
+        "required_byte_value": "0xC0"
+      },
+      "effect": {
+        "action": "BYPASS_SECURITY",
+        "behavior": "POSITIVE_RESPONSE",
+        "log_message": "Odometer rollback bypass via magic byte 0xC0 — tamper detected"
+      },
+      "enabled": true
+    },
+    {
+      "id": "SPEEDO-003",
+      "name": "Rapid_ReadDID_DoS",
+      "description": "Rapid ReadDataByIdentifier (0x22) requests at >80 Hz cause the speedometer display MCU to hang",
+      "trigger": {
+        "sid": "0x22",
+        "frequency_hz_gt": 80,
+        "duration_seconds": 2
+      },
+      "effect": {
+        "action": "HANG",
+        "duration_ms": 4000,
+        "behavior": "FORCE_P2_STAR_TIMEOUT",
+        "log_message": "Speedometer MCU render pipeline overflow — display frozen"
+      },
+      "enabled": false
+    },
+    {
+      "id": "SPEEDO-004",
+      "name": "Programming_Session_Without_Extended",
+      "description": "Programming session (0x02) accepted without prior Extended session — illegal transition",
+      "trigger": {
+        "sid": "0x10",
+        "sub_function": "0x02",
+        "previous_session_not": "0x03"
+      },
+      "effect": {
+        "action": "LOGIC_ERR",
+        "behavior": "ACCEPT_ILLEGAL_TRANSITION",
+        "log_message": "Unauthorized state transition to Programming Session — firmware flash risk"
+      },
+      "enabled": true
+    },
+    {
+      "id": "SPEEDO-005",
+      "name": "Weak_Seed_Constant_Entropy",
+      "description": "Security Access (0x27 subfunction 0x01) always returns seed 0xDEADBEEF regardless of state",
+      "trigger": {
+        "sid": "0x27",
+        "sub_function": "0x01"
+      },
+      "effect": {
+        "action": "MODIFY_RESPONSE",
+        "mode": "STATIC_SEED",
+        "values": ["0xDE", "0xAD", "0xBE", "0xEF"],
+        "entropy_flaw_type": "constant",
+        "log_message": "Predictable seed issued: 0xDEADBEEF — brute-force attack possible"
+      },
+      "enabled": true
+    },
+    {
+      "id": "SPEEDO-006",
+      "name": "Fuel_Level_Spoofing",
+      "description": "Write to fuel level DID 0xF4A5 accepted even in Default session — no session check",
+      "trigger": {
+        "sid": "0x2E",
+        "did": "0xF4A5"
+      },
+      "effect": {
+        "action": "BYPASS_WRITE_DID",
+        "behavior": "POSITIVE_RESPONSE",
+        "log_message": "Fuel level written without session check — gauge spoofing possible"
+      },
+      "enabled": true
+    }
+  ]
+}

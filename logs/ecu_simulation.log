@@ -1,0 +1,45 @@
+[2026-05-25 13:01:19.281] [INF] [ecu                         ] [logger.py:_bootstrap:133] ========================================================================
+  ECU Simulation logging started  —  2026-05-25 13:01:19
+========================================================================
+[2026-05-25 13:01:19.352] [INF] [ecu.main_speedo             ] [main_speedo.py:<module>:32] [SYSTEM] Speedometer ECU Simulator starting
+[2026-05-25 13:01:19.555] [INF] [ecu.speedo_ecu              ] [speedo_ecu.py:__init__:78] [SYSTEM] SpeedoECU initialised
+[2026-05-25 13:01:19.555] [INF] [ecu.vulnerability_engine    ] [vulnerability_engine.py:__init__:26] [INIT] VulnerabilityEngine ready — 5 of 6 vulnerabilities enabled
+[2026-05-25 13:01:19.555] [DBG] [ecu.vulnerability_engine    ] [vulnerability_engine.py:__init__:31] [INIT]   ENABLED: SPEEDO-001 — Speed_Write_Overflow
+[2026-05-25 13:01:19.555] [DBG] [ecu.vulnerability_engine    ] [vulnerability_engine.py:__init__:31] [INIT]   ENABLED: SPEEDO-002 — Odometer_Magic_Byte_Bypass
+[2026-05-25 13:01:19.555] [DBG] [ecu.vulnerability_engine    ] [vulnerability_engine.py:__init__:31] [INIT]   ENABLED: SPEEDO-004 — Programming_Session_Without_Extended
+[2026-05-25 13:01:19.555] [DBG] [ecu.vulnerability_engine    ] [vulnerability_engine.py:__init__:31] [INIT]   ENABLED: SPEEDO-005 — Weak_Seed_Constant_Entropy
+[2026-05-25 13:01:19.555] [DBG] [ecu.vulnerability_engine    ] [vulnerability_engine.py:__init__:31] [INIT]   ENABLED: SPEEDO-006 — Fuel_Level_Spoofing
+[2026-05-25 13:01:19.556] [INF] [ecu.main_speedo             ] [main_speedo.py:<module>:38] [SYSTEM] Entering Tk main loop
+[2026-05-25 13:01:19.658] [INF] [ecu.speedo_ecu              ] [speedo_ecu.py:start:87] [SYSTEM] Speedometer ECU started
+[2026-05-25 13:01:59.854] [INF] [ecu.main_speedo             ] [main_speedo.py:<module>:43] [SYSTEM] Speedometer ECU Simulator exited
+[2026-05-25 13:02:15.732] [INF] [ecu                         ] [logger.py:_bootstrap:133] ========================================================================
+  ECU Simulation logging started  —  2026-05-25 13:02:15
+========================================================================
+[2026-05-25 13:02:15.788] [INF] [ecu.main                    ] [main.py:<module>:33] [SYSTEM] Speedometer ECU Simulator starting
+[2026-05-25 13:02:15.963] [INF] [ecu.speedo_ecu              ] [speedo_ecu.py:__init__:78] [SYSTEM] SpeedoECU initialised
+[2026-05-25 13:02:15.963] [INF] [ecu.vulnerability_engine    ] [vulnerability_engine.py:__init__:26] [INIT] VulnerabilityEngine ready — 5 of 6 vulnerabilities enabled
+[2026-05-25 13:02:15.963] [DBG] [ecu.vulnerability_engine    ] [vulnerability_engine.py:__init__:31] [INIT]   ENABLED: SPEEDO-001 — Speed_Write_Overflow
+[2026-05-25 13:02:15.963] [DBG] [ecu.vulnerability_engine    ] [vulnerability_engine.py:__init__:31] [INIT]   ENABLED: SPEEDO-002 — Odometer_Magic_Byte_Bypass
+[2026-05-25 13:02:15.963] [DBG] [ecu.vulnerability_engine    ] [vulnerability_engine.py:__init__:31] [INIT]   ENABLED: SPEEDO-004 — Programming_Session_Without_Extended
+[2026-05-25 13:02:15.963] [DBG] [ecu.vulnerability_engine    ] [vulnerability_engine.py:__init__:31] [INIT]   ENABLED: SPEEDO-005 — Weak_Seed_Constant_Entropy
+[2026-05-25 13:02:15.963] [DBG] [ecu.vulnerability_engine    ] [vulnerability_engine.py:__init__:31] [INIT]   ENABLED: SPEEDO-006 — Fuel_Level_Spoofing
+[2026-05-25 13:02:15.964] [INF] [ecu.main                    ] [main.py:<module>:39] [SYSTEM] Entering Tk main loop
+[2026-05-25 13:02:16.104] [INF] [ecu.speedo_ecu              ] [speedo_ecu.py:start:87] [SYSTEM] Speedometer ECU started
+[2026-05-25 13:02:18.848] [INF] [ecu.main                    ] [main.py:<module>:44] [SYSTEM] Speedometer ECU Simulator exited
+[2026-05-25 13:03:52.972] [INF] [ecu                         ] [logger.py:_bootstrap:133] ========================================================================
+  ECU Simulation logging started  —  2026-05-25 13:03:52
+========================================================================
+[2026-05-25 13:04:21.043] [INF] [ecu                         ] [logger.py:_bootstrap:133] ========================================================================
+  ECU Simulation logging started  —  2026-05-25 13:04:21
+========================================================================
+[2026-05-25 13:04:21.098] [INF] [ecu.main                    ] [main.py:<module>:33] [SYSTEM] Speedometer ECU Simulator starting
+[2026-05-25 13:04:21.264] [INF] [ecu.speedo_ecu              ] [speedo_ecu.py:__init__:78] [SYSTEM] SpeedoECU initialised
+[2026-05-25 13:04:21.265] [INF] [ecu.vulnerability_engine    ] [vulnerability_engine.py:__init__:26] [INIT] VulnerabilityEngine ready — 5 of 6 vulnerabilities enabled
+[2026-05-25 13:04:21.265] [DBG] [ecu.vulnerability_engine    ] [vulnerability_engine.py:__init__:31] [INIT]   ENABLED: SPEEDO-001 — Speed_Write_Overflow
+[2026-05-25 13:04:21.265] [DBG] [ecu.vulnerability_engine    ] [vulnerability_engine.py:__init__:31] [INIT]   ENABLED: SPEEDO-002 — Odometer_Magic_Byte_Bypass
+[2026-05-25 13:04:21.265] [DBG] [ecu.vulnerability_engine    ] [vulnerability_engine.py:__init__:31] [INIT]   ENABLED: SPEEDO-004 — Programming_Session_Without_Extended
+[2026-05-25 13:04:21.265] [DBG] [ecu.vulnerability_engine    ] [vulnerability_engine.py:__init__:31] [INIT]   ENABLED: SPEEDO-005 — Weak_Seed_Constant_Entropy
+[2026-05-25 13:04:21.265] [DBG] [ecu.vulnerability_engine    ] [vulnerability_engine.py:__init__:31] [INIT]   ENABLED: SPEEDO-006 — Fuel_Level_Spoofing
+[2026-05-25 13:04:21.266] [INF] [ecu.main                    ] [main.py:<module>:39] [SYSTEM] Entering Tk main loop
+[2026-05-25 13:04:21.373] [INF] [ecu.speedo_ecu              ] [speedo_ecu.py:start:87] [SYSTEM] Speedometer ECU started
+[2026-05-25 13:05:13.459] [INF] [ecu.main                    ] [main.py:<module>:44] [SYSTEM] Speedometer ECU Simulator exited
